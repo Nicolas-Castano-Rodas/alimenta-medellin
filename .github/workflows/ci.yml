@@ -1,0 +1,33 @@
+name: ALIMENTA CI
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/alimenta_ci?schema=public
+      SHADOW_DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/alimenta_shadow?schema=public
+      JWT_SECRET: "a-ci-only-long-secret-used-for-static-builds-and-unit-tests-2026"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.11.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter api exec prisma validate
+      - run: pnpm --filter api exec prisma generate
+      - run: pnpm --filter api test
+      - run: pnpm exec turbo run lint
+      - run: pnpm exec turbo run build
