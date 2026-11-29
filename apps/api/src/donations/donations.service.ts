@@ -108,14 +108,14 @@ export class DonationsService {
   async cancel(id: string, userId: string) {
     return this.prisma.$transaction(async (tx) => {
       const donation = await tx.donation.findFirst({
-        where: { id, status: DonationStatus.OFFERED,
+        where: { id, status: { in: [DonationStatus.OFFERED, DonationStatus.ACCEPTED] },
           OR: [{ foundation: { ownerId: userId } }, { product: { business: { ownerId: userId } } }] },
         select: { id: true, productId: true, quantity: true, foundation: { select: { ownerId: true } },
           product: { select: { business: { select: { ownerId: true } } } } },
       });
       if (!donation) throw new NotFoundException("Donación no disponible para cancelar.");
       const changed = await tx.donation.updateMany({
-        where: { id, status: DonationStatus.OFFERED },
+        where: { id, status: { in: [DonationStatus.OFFERED, DonationStatus.ACCEPTED] } },
         data: { status: DonationStatus.CANCELLED },
       });
       if (changed.count !== 1) throw new ConflictException("La donación ya fue procesada.");

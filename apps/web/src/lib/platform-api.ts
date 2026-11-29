@@ -27,7 +27,7 @@ export async function platform<T>(
 export type ProductMini = { id: string; name: string; unit: string;
   price: string | number; quantity: number; business?: { name: string } };
 export type Reservation = {
-  id: string; quantity: number; totalPrice: string; status: string;
+  id: string; quantity: number; totalPrice: string; status: string; expiresAt: string;
   pickupCode?: string | null; createdAt: string;
   product: { id: string; name: string; unit?: string; business?: {
     name: string; address?: string; city?: string } };

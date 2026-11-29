@@ -87,7 +87,7 @@ export default function DonationsPage() {
               <button disabled={busy} className={buttonClass} onClick={()=>void change(d.id,"accept")}>Aceptar oferta</button>}
             {d.status==="ACCEPTED"&&d.product.business?.ownerId===userId&&
               <button disabled={busy} className={buttonClass} onClick={()=>void change(d.id,"collect")}>Confirmar entrega</button>}
-            {d.status==="OFFERED"&&(myFoundation?.id===d.foundation.id||d.product.business?.ownerId===userId)&&
+            {(d.status==="OFFERED"||d.status==="ACCEPTED")&&(myFoundation?.id===d.foundation.id||d.product.business?.ownerId===userId)&&
               <button disabled={busy} className="rounded-full border border-red-300 px-5 py-3 text-sm font-bold text-red-700"
                 onClick={()=>void change(d.id,"cancel")}>Cancelar oferta</button>}
           </div>

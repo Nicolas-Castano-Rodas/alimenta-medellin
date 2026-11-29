@@ -50,6 +50,7 @@ export default function ReservationsPage() {
           <p className="mt-2 text-sm text-[#68786D]">{r.product.business?.name} · {r.product.business?.address} · {r.product.business?.city}</p>
           <p className="mt-2">Cantidad: {r.quantity} · Total: {Number(r.totalPrice).toLocaleString("es-CO")} COP</p>
           <p className="mt-2 text-sm font-bold">Estado: {r.status}</p>
+          <p className="mt-2 text-xs text-[#68786D]">Plazo de recogida hasta: {new Date(r.expiresAt).toLocaleString("es-CO")}</p>
           {r.pickupCode && <p className="mt-2 rounded-xl bg-[#EAF1E4] p-3 font-mono text-xl font-bold">Código: {r.pickupCode}</p>}
           {r.status==="RESERVED" && <button className={buttonClass} disabled={busy===r.id} onClick={()=>void action(r.id,"cancel")}>Cancelar reserva</button>}
         </article>)}</div>
@@ -60,6 +61,7 @@ export default function ReservationsPage() {
           <h3 className="text-lg font-bold">{r.product.name}</h3>
           <p className="mt-2 text-sm">Persona: {r.consumer?.name} · Cantidad: {r.quantity}</p>
           <p className="mt-2 text-sm font-bold">Estado: {r.status}</p>
+          <p className="mt-2 text-xs text-[#68786D]">Plazo de recogida hasta: {new Date(r.expiresAt).toLocaleString("es-CO")}</p>
           {r.status==="RESERVED" && <>
             <label className="mt-4 block text-sm font-semibold" htmlFor={"code-"+r.id}>Código presentado al recoger</label>
             <input id={"code-"+r.id} className={inputClass} maxLength={12} autoComplete="off"
