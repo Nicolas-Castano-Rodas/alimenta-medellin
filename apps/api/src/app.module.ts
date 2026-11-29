@@ -10,6 +10,8 @@ import { HealthController } from "./health/health.controller.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { ProductsModule } from "./products/products.module.js";
 import { ReservationsModule } from "./reservations/reservations.module.js";
+import { FoundationsModule } from "./foundations/foundations.module.js";
+import { DonationsModule } from "./donations/donations.module.js";
 
 @Module({
   imports: [
@@ -22,6 +24,8 @@ import { ReservationsModule } from "./reservations/reservations.module.js";
     AuthModule,
     ProductsModule,
     ReservationsModule,
+    FoundationsModule,
+    DonationsModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
