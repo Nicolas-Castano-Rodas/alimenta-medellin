@@ -270,6 +270,11 @@ export default function AccountPanel() {
 
         {status === "authenticated" && user && (
           <div className="space-y-6">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Link href="/reservas" className="rounded-2xl bg-[#DCEBDD] p-4 text-center text-sm font-bold">Mis reservas</Link>
+              <Link href="/donaciones" className="rounded-2xl bg-[#DCEBDD] p-4 text-center text-sm font-bold">Donaciones</Link>
+              <Link href="/notificaciones" className="rounded-2xl bg-[#DCEBDD] p-4 text-center text-sm font-bold">Notificaciones</Link>
+            </div>
             <div className="rounded-[2rem] border border-[#DCEBDD] bg-white p-7 shadow-sm sm:p-10">
               <div className="flex flex-wrap items-center gap-5">
                 <div

@@ -23,7 +23,7 @@ async function CatalogContent() {
     quantity: product.quantity,
     unit: product.unit,
     storage: "Información pendiente de mostrar",
-    pickup: "Reservas y recogidas no habilitadas",
+    pickup: "Reserva desde el detalle del producto.",
   }));
 
   return <ExploreClient products={products} />;

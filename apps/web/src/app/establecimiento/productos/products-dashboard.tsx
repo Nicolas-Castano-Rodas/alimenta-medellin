@@ -17,6 +17,7 @@ type PrivateProduct = {
   quantity: number;
   unit: string;
   active: boolean;
+  reviewStatus?: "PENDING" | "APPROVED" | "REJECTED";
   imagePath: string | null;
   dateType: "EXPIRATION" | "BEST_BEFORE" | "NOT_APPLICABLE" | null;
   expirationDate: string | null;
@@ -317,7 +318,7 @@ export default function ProductsDashboard() {
                             : "rounded-full bg-amber-100 px-4 py-2 text-xs font-bold text-amber-800"
                         }
                       >
-                        {product.active ? "Activo" : "Inactivo"}
+                        {product.active ? "Publicado" : product.reviewStatus === "REJECTED" ? "No aprobado" : "Pendiente"}
                       </span>
                     </div>
 

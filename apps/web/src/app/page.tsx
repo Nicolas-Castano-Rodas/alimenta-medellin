@@ -239,6 +239,31 @@ export default function Home() {
         </div>
       </section>
 
+
+      <section className="bg-white px-5 py-20 sm:px-8" aria-labelledby="servicios-heading">
+        <div className="mx-auto max-w-7xl">
+          <h2 id="servicios-heading" className="text-4xl font-black text-[#123B2C]">Participa en ALIMENTA</h2>
+          <p className="mt-4 max-w-2xl text-[#637168]">Encuentra alimentos, participa en donaciones o consulta resultados reales del proyecto.</p>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              {href:"/reservas",icon:"🛍️",name:"Mis reservas",desc:"Solicita y confirma recogidas."},
+              {href:"/fundaciones",icon:"🤝",name:"Fundaciones",desc:"Organizaciones verificadas y registro."},
+              {href:"/donaciones",icon:"🍏",name:"Donaciones",desc:"Ofertas de excedentes y entregas."},
+              {href:"/cerca-de-mi",icon:"📍",name:"Cerca de mí",desc:"Comercios que comparten su ubicación."},
+              {href:"/impacto",icon:"📊",name:"Impacto",desc:"Indicadores reales de la plataforma."},
+              {href:"/establecimiento",icon:"🏪",name:"Mi establecimiento",desc:"Inventario y gestión comercial."},
+            ].map(item=>(
+              <Link key={item.href} href={item.href}
+                className="rounded-3xl border border-[#DCEBDD] bg-[#F7F9F2] p-7 transition hover:shadow-lg">
+                <span className="text-4xl" aria-hidden="true">{item.icon}</span>
+                <h3 className="mt-5 text-xl font-black text-[#123B2C]">{item.name}</h3>
+                <p className="mt-2 text-sm text-[#637168]">{item.desc}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section id="impacto" className="px-5 pb-20 sm:px-8">
         <div className="mx-auto max-w-7xl rounded-[2.5rem] bg-[#123B2C] px-8 py-16 text-center text-white sm:px-16">
           <span className="text-5xl">🌍</span>
