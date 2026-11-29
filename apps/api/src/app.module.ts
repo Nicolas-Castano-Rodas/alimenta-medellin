@@ -12,6 +12,9 @@ import { ProductsModule } from "./products/products.module.js";
 import { ReservationsModule } from "./reservations/reservations.module.js";
 import { FoundationsModule } from "./foundations/foundations.module.js";
 import { DonationsModule } from "./donations/donations.module.js";
+import { LocationsModule } from "./locations/locations.module.js";
+import { NotificationsModule } from "./notifications/notifications.module.js";
+import { AnalyticsModule } from "./analytics/analytics.module.js";
 
 @Module({
   imports: [
@@ -26,6 +29,9 @@ import { DonationsModule } from "./donations/donations.module.js";
     ReservationsModule,
     FoundationsModule,
     DonationsModule,
+    LocationsModule,
+    NotificationsModule,
+    AnalyticsModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
