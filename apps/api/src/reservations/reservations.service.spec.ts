@@ -9,6 +9,7 @@ describe("ReservationsService", () => {
   const productUpdateMany = vi.fn();
   const reservationCreate = vi.fn();
   const reservationFindFirst = vi.fn();
+  const expiredFindMany = vi.fn();
   const reservationUpdateMany = vi.fn();
   const productUpdate = vi.fn();
   const notificationCreate = vi.fn();
@@ -18,6 +19,7 @@ describe("ReservationsService", () => {
     notification: { create: notificationCreate },
   };
   const prisma = {
+    reservation: { findMany: expiredFindMany },
     $transaction: vi.fn(async (callback: (arg: typeof tx) => Promise<unknown>) => callback(tx)),
   } as unknown as PrismaService;
   const service = new ReservationsService(prisma);
@@ -48,6 +50,7 @@ describe("ReservationsService", () => {
       expect.objectContaining({ data: expect.objectContaining({
         quantity: 2, unitPrice: new Prisma.Decimal("2500"),
         totalPrice: new Prisma.Decimal("5000"),
+        expiresAt: expect.any(Date),
       }) }),
     );
   });
@@ -82,5 +85,46 @@ describe("ReservationsService", () => {
     expect(productUpdate).toHaveBeenCalledWith({
       where: { id: productId }, data: { quantity: { increment: 3 } },
     });
+  });
+
+  it("devuelve el inventario una sola vez cuando una reserva vence", async () => {
+    expiredFindMany.mockResolvedValue([{ id: "expired-id" }]);
+    reservationFindFirst.mockResolvedValue({
+      id: "expired-id", productId, consumerId: "consumer", quantity: 2,
+      product: { name: "Pan", business: { ownerId: "owner" } },
+    });
+    reservationUpdateMany.mockResolvedValue({ count: 1 });
+    productUpdate.mockResolvedValue({ id: productId });
+    notificationCreate.mockResolvedValue({ id: "notice" });
+
+    expect(await service.releaseExpiredReservations()).toBe(1);
+
+    expect(reservationUpdateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          id: "expired-id", status: "RESERVED",
+          expiresAt: { lte: expect.any(Date) },
+        }),
+        data: { status: "EXPIRED" },
+      }),
+    );
+    expect(productUpdate).toHaveBeenCalledTimes(1);
+    expect(productUpdate).toHaveBeenCalledWith({
+      where: { id: productId },
+      data: { quantity: { increment: 2 } },
+    });
+  });
+
+  it("no repone stock si otro proceso ya expiró la reserva", async () => {
+    expiredFindMany.mockResolvedValue([{ id: "already-expired" }]);
+    reservationFindFirst.mockResolvedValue({
+      id: "already-expired", productId, consumerId: "consumer", quantity: 2,
+      product: { name: "Pan", business: { ownerId: "owner" } },
+    });
+    reservationUpdateMany.mockResolvedValue({ count: 0 });
+
+    expect(await service.releaseExpiredReservations()).toBe(0);
+    expect(productUpdate).not.toHaveBeenCalled();
+    expect(notificationCreate).not.toHaveBeenCalled();
   });
 });

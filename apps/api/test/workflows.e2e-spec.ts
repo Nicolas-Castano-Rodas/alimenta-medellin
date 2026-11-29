@@ -5,6 +5,7 @@ import request from "supertest";
 import { randomUUID } from "node:crypto";
 import { AppModule } from "../src/app.module.js";
 import { PrismaService } from "../src/prisma/prisma.service.js";
+import { ReservationsService } from "../src/reservations/reservations.service.js";
 
 describe("ALIMENTA workflows (PostgreSQL e2e)", () => {
   let app: INestApplication;
@@ -143,6 +144,35 @@ describe("ALIMENTA workflows (PostgreSQL e2e)", () => {
       .patch("/reservations/" + reservationId + "/cancel")
       .set("Authorization", "Bearer " + consumerToken).expect(404);
 
+    // La reserva vence y devuelve existencias una sola vez.
+    const expiring = await request(app.getHttpServer())
+      .post("/reservations").set("Authorization", "Bearer " + consumerToken)
+      .send({ productId, quantity: 1 }).expect(201);
+    const expiringId = expiring.body.id as string;
+    const stockWhileHeld = (await prisma.product.findUniqueOrThrow({
+      where: { id: productId }, select: { quantity: true },
+    })).quantity;
+    await prisma.reservation.update({
+      where: { id: expiringId },
+      data: { expiresAt: new Date("2020-01-01T00:00:00Z") },
+    });
+    await request(app.getHttpServer())
+      .patch("/reservations/" + expiringId + "/collect")
+      .set("Authorization", "Bearer " + merchantToken)
+      .send({ code: expiring.body.pickupCode }).expect(404);
+
+    const reservationService = app.get(ReservationsService);
+    expect(await reservationService.releaseExpiredReservations()).toBe(1);
+    expect(await reservationService.releaseExpiredReservations()).toBe(0);
+    const expired = await prisma.reservation.findUniqueOrThrow({
+      where: { id: expiringId }, select: { status: true },
+    });
+    expect(expired.status).toBe("EXPIRED");
+    const stockAfterExpiry = (await prisma.product.findUniqueOrThrow({
+      where: { id: productId }, select: { quantity: true },
+    })).quantity;
+    expect(stockAfterExpiry).toBe(stockWhileHeld + 1);
+
     const donation = await request(app.getHttpServer())
       .post("/donations").set("Authorization", "Bearer " + merchantToken)
       .send({ productId, foundationId, quantity: 2 }).expect(201);
@@ -156,6 +186,28 @@ describe("ALIMENTA workflows (PostgreSQL e2e)", () => {
     await request(app.getHttpServer())
       .patch("/donations/" + donationId + "/collect")
       .set("Authorization", "Bearer " + merchantToken).expect(200);
+
+    // Una fundación puede cancelar incluso después de aceptar, liberando stock.
+    const stockBeforeOffer = (await prisma.product.findUniqueOrThrow({
+      where: { id: productId }, select: { quantity: true },
+    })).quantity;
+    const cancellable = await request(app.getHttpServer())
+      .post("/donations").set("Authorization", "Bearer " + merchantToken)
+      .send({ productId, foundationId, quantity: 1 }).expect(201);
+    const cancellableId = cancellable.body.id as string;
+    await request(app.getHttpServer())
+      .patch("/donations/" + cancellableId + "/accept")
+      .set("Authorization", "Bearer " + foundationToken).expect(200);
+    await request(app.getHttpServer())
+      .patch("/donations/" + cancellableId + "/cancel")
+      .set("Authorization", "Bearer " + foundationToken).expect(200);
+    await request(app.getHttpServer())
+      .patch("/donations/" + cancellableId + "/cancel")
+      .set("Authorization", "Bearer " + merchantToken).expect(404);
+    const stockAfterCancellation = (await prisma.product.findUniqueOrThrow({
+      where: { id: productId }, select: { quantity: true },
+    })).quantity;
+    expect(stockAfterCancellation).toBe(stockBeforeOffer);
 
     await request(app.getHttpServer())
       .patch("/locations/businesses/" + businessId)

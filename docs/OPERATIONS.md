@@ -20,11 +20,12 @@
 
 ## Limitaciones operativas actuales
 
-- No hay proceso de expiración de reservas ni confirmación de pago. Las reservas continúan hasta recoger o cancelar.
+- Las reservas se retienen un máximo configurable de 15 a 1440 minutos (120 por defecto). NestJS revisa vencimientos al iniciar y cada minuto mientras el proceso está activo; la liberación de existencias es transaccional. Si el proceso se detiene, las reservas vencidas permanecen pendientes hasta la siguiente ejecución. No hay confirmación de pago.
 - No se automatizan ni documentan las comunicaciones por email/SMS.
 - El mapa se consulta bajo permiso del navegador y consume recursos de OpenStreetMap de terceros.
 - Las notificaciones son internas, no push.
 - La analítica resume eventos registrados, no impacto ambiental certificado.
+- Configura `RESERVATION_HOLD_MINUTES` entre 15 y 1440 en `apps/api/.env`; si no se establece, se usan 120 minutos. No ejecutes la API mediante funciones efímeras que no garanticen la ejecución del temporizador.
 
 ## Revisión de cambios locales
 
