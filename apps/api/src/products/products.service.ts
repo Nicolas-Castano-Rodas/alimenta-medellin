@@ -56,6 +56,7 @@ export class ProductsService {
         unit: dto.unit,
         businessId: business.id,
         active: false,
+        reviewStatus: "PENDING",
       },
       select: {
         id: true,
@@ -77,6 +78,12 @@ export class ProductsService {
     return this.prisma.product.findMany({
       where: {
         active: true,
+        reviewStatus: "APPROVED" as const,
+        OR: [
+          { dateType: FoodDateType.NOT_APPLICABLE, expirationDate: null },
+          { dateType: { in: [FoodDateType.EXPIRATION, FoodDateType.BEST_BEFORE] },
+            expirationDate: { gt: new Date() } },
+        ],
         quantity: {
           gt: 0,
         },
@@ -114,6 +121,12 @@ export class ProductsService {
       where: {
         id: productId,
         active: true,
+        reviewStatus: "APPROVED" as const,
+        OR: [
+          { dateType: FoodDateType.NOT_APPLICABLE, expirationDate: null },
+          { dateType: { in: [FoodDateType.EXPIRATION, FoodDateType.BEST_BEFORE] },
+            expirationDate: { gt: new Date() } },
+        ],
         quantity: {
           gt: 0,
         },
@@ -169,6 +182,7 @@ export class ProductsService {
         unit: true,
         active: true,
         imagePath: true,
+        reviewStatus: true,
         dateType: true,
         expirationDate: true,
         storageCondition: true,
@@ -320,6 +334,7 @@ export class ProductsService {
           safetyNotes: dto.safetyNotes,
         }),
         active: false,
+        reviewStatus: "PENDING",
       },
     });
 
@@ -384,6 +399,7 @@ export class ProductsService {
         price,
         originalPrice,
         active: false,
+        reviewStatus: "PENDING",
       },
     });
 
