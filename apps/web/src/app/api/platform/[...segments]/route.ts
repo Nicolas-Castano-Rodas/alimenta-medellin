@@ -10,7 +10,7 @@ const ALLOWED: Record<string, RegExp[]> = {
     ...PUBLIC_GET, /^reservations\/(mine|business)$/,
     /^foundations\/mine$/, /^donations\/mine$/,
     /^notifications\/mine$/, /^analytics\/business$/,
-    /^admin\/products\/pending$/, /^admin\/foundations\/pending$/,
+    /^admin\/products\/pending$/, /^admin\/products\/approved$/, /^admin\/reviews$/, /^admin\/foundations\/pending$/,
     /^admin\/impact$/,
   ],
   POST: [/^reservations$/, /^foundations$/, /^donations$/],

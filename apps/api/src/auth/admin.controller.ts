@@ -287,4 +287,27 @@ export class AdminController {
     return { businesses, products, foundations, reservations, collectedReservations, donations, collectedDonations };
   }
 
+
+  @Get("products/approved")
+  @Roles(UserRole.ADMIN)
+  findApprovedProducts() {
+    return this.prisma.product.findMany({
+      where: { active: true, reviewStatus: PublicationStatus.APPROVED },
+      select: { id: true, name: true, price: true, quantity: true,
+        publishedAt: true, business: { select: { name: true } } },
+      orderBy: { updatedAt: "desc" }, take: 100,
+    });
+  }
+
+  @Get("reviews")
+  @Roles(UserRole.ADMIN)
+  findReviewHistory() {
+    return this.prisma.productReview.findMany({
+      select: { id: true, status: true, reason: true, createdAt: true,
+        product: { select: { id: true, name: true } },
+        reviewer: { select: { id: true, name: true } } },
+      orderBy: { createdAt: "desc" }, take: 100,
+    });
+  }
+
 }
