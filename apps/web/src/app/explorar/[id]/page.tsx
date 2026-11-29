@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { getCatalogProductById } from "@/lib/catalog-api";
 import { formatPrice } from "@/lib/products";
+import ReserveProductButton from "@/components/platform/reserve-product-button";
 
 export const metadata: Metadata = {
   title: "Detalle del producto | ALIMENTA",
@@ -172,17 +173,15 @@ async function ProductDetails({ params }: PageProps) {
                   Recogida
                 </p>
                 <p className="mt-1 font-bold">
-                  Pendiente de habilitación
+                  Se confirma con el establecimiento después de reservar
                 </p>
               </div>
             </div>
 
             <div className="mt-8 rounded-2xl bg-[#DCEBDD] p-5 text-sm leading-6">
-              Las reservas y compras todavía no están habilitadas.
-              La información de conservación es declarada por el
-              establecimiento y no constituye una certificación
-              sanitaria.
+              Los datos de conservación son declarados por el establecimiento y no constituyen certificación sanitaria.
             </div>
+            <ReserveProductButton productId={product.id} stock={product.quantity} unit={product.unit} />
 
             <Link
               href="/explorar"
