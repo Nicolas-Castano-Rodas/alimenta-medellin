@@ -138,15 +138,12 @@ describe("ProductsService", () => {
 
     expect(findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: {
+        where: expect.objectContaining({
           active: true,
-          quantity: {
-            gt: 0,
-          },
-          business: {
-            verified: true,
-          },
-        },
+          reviewStatus: "APPROVED",
+          quantity: { gt: 0 },
+          business: { verified: true },
+        }),
         take: 50,
       }),
     );
@@ -339,6 +336,7 @@ describe("ProductsService", () => {
         expirationDate: new Date("2099-12-31T23:59:59Z"),
         dateType: "EXPIRATION",
         active: false,
+        reviewStatus: "PENDING",
       },
     });
 
@@ -625,6 +623,7 @@ describe("ProductsService", () => {
         price: new Prisma.Decimal("7500"),
         originalPrice: new Prisma.Decimal("15000"),
         active: false,
+        reviewStatus: "PENDING",
       },
     });
 
@@ -737,16 +736,13 @@ describe("ProductsService", () => {
 
     expect(findProduct).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: {
+        where: expect.objectContaining({
           id: "producto-1",
           active: true,
-          quantity: {
-            gt: 0,
-          },
-          business: {
-            verified: true,
-          },
-        },
+          reviewStatus: "APPROVED",
+          quantity: { gt: 0 },
+          business: { verified: true },
+        }),
       }),
     );
 

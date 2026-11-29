@@ -164,6 +164,7 @@ export default function BusinessDashboard() {
               Mis productos
             </Link>
 
+            <Link href="/ubicacion-comercio" className="text-sm font-semibold hover:underline">Ubicación del negocio</Link>
             <Link
               href="/mi-cuenta"
               className="rounded-full border border-[#DCEBDD] px-5 py-3 text-sm font-semibold hover:bg-[#DCEBDD]"

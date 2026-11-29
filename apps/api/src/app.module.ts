@@ -9,6 +9,12 @@ import { BusinessesModule } from "./businesses/businesses.module.js";
 import { HealthController } from "./health/health.controller.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { ProductsModule } from "./products/products.module.js";
+import { ReservationsModule } from "./reservations/reservations.module.js";
+import { FoundationsModule } from "./foundations/foundations.module.js";
+import { DonationsModule } from "./donations/donations.module.js";
+import { LocationsModule } from "./locations/locations.module.js";
+import { NotificationsModule } from "./notifications/notifications.module.js";
+import { AnalyticsModule } from "./analytics/analytics.module.js";
 
 @Module({
   imports: [
@@ -20,6 +26,12 @@ import { ProductsModule } from "./products/products.module.js";
     BusinessesModule,
     AuthModule,
     ProductsModule,
+    ReservationsModule,
+    FoundationsModule,
+    DonationsModule,
+    LocationsModule,
+    NotificationsModule,
+    AnalyticsModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
